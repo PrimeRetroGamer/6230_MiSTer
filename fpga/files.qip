@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+set_global_assignment -name SYSTEMVERILOG_FILE 6230.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/n6230_input.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/n6230_ddr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/n6230_video.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/n6230_audio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/n6230_arb.sv
+set_global_assignment -name QIP_FILE rtl/pll.qip
+set_global_assignment -name SDC_FILE 6230.sdc

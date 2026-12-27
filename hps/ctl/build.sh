@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build n6230ctl for MiSTer's Linux (armhf): hps/build/n6230ctl. Needs arm-linux-gnueabihf-gcc (WSL Ubuntu).
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$here/../build"
+cd "$here"
+arm-linux-gnueabihf-gcc -D_FILE_OFFSET_BITS=64 -O2 -Wall -Wextra -Werror -static -o ../build/n6230ctl \
+    n6230ctl.c watch.c session.c save.c replace.c mem.c osd.c cpu1.c keys.c debug.c card.c card_store.c card_log.c \
+    card_save.c n6230_fat.c java.c firmware.c
+echo "built $here/../build/n6230ctl"
