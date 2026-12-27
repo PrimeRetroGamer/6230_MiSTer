@@ -20,7 +20,7 @@
 
 #define PROBLEM     "info 6000"      // the kind of notice, as osd() takes it
 #define NOT_WRITTEN "Memory card not saved.\nRetries at the next start."
-#define NO_ROOM     "Memory card not saved.\nMiSTer's SD card is full.\nFree space outside memcard."
+#define NO_ROOM     "Memory card not saved.\nThe drive is full.\nFree space outside memcard."
 #define LEFT_OUT    "Some card files not saved.\nTheir names can't be used.\nLog: " F_LOG
 
 static const char *not_written(int error) { return error == ENOSPC ? NO_ROOM : NOT_WRITTEN; }
@@ -160,7 +160,7 @@ void card_worker(const char *dir, volatile struct n6230card_io *io, volatile voi
                 written = now;
             if ((error == ENOSPC || error == EFBIG) && !full) {
                 full = true;
-                notice(PROBLEM, error == ENOSPC ? "Can't write to memory card.\nMiSTer's SD card is full." :
+                notice(PROBLEM, error == ENOSPC ? "Can't write to memory card.\nThe drive is full." :
                                                   "Too many card changes.\nRestart phone to save them.");
             }
             continue;

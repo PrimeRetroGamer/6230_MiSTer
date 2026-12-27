@@ -14,18 +14,19 @@
 
 #define CORE        "6230"
 #define GAMES       "/media/fat/games/6230"
-#define FW_DIR      GAMES "/firmware"
-#define F_NOR       FW_DIR "/nor.bin"
-#define F_CONTENT   FW_DIR "/content.bin"
-#define F_CARD      GAMES "/memcard"
 #define F_MON       GAMES "/bin/n6230mon.bin"
 #define F_DEC       GAMES "/bin/n6230dec"
 #define F_NET       GAMES "/bin/n6230net"
+#define F_FAULT     GAMES "/fault.log"
+// These are in the phone's folder (folder.c)
+#define FW_DIR      "firmware"
+#define F_NOR       FW_DIR "/nor.bin"
+#define F_CONTENT   FW_DIR "/content.bin"
+#define F_CARD      "memcard"
 #define SAVES       "/media/fat/saves/6230"
 #define F_NEW       SAVES "/new-gallery"        // while there: the phone still has to unpack content.bin
 #define F_SETTINGS  SAVES "/settings.txt"       // there once the phone was sent the Internet settings
 #define F_CLOCK     SAVES "/clock.txt"  // the phone's clock: its count, its registers, and the MiSTer's time then
-#define F_FAULT     GAMES "/fault.log"
 
 #define ST(f)       (PL_STATUS_BASE + (uint32_t)offsetof(struct n6230st, f))
 
@@ -53,6 +54,9 @@ const char *cpu1_state(void);           // "linux", "offline", "held" (in reset)
 int cpu1_take(uint32_t entry);          // for the monitor at `entry`
 int cpu1_recover(void);                 // parks the monitor and gives the core back
 int mon_live(void);                     // its heartbeat moves; takes 100 ms
+
+// folder.c
+void enter_folder(void);
 
 // replace.c
 int replace_file(const char *tmp, const char *path);

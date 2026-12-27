@@ -32,6 +32,7 @@ The approach follows [NGage-MiSTer](https://github.com/nortido/NGage-MiSTer).
 
 * The FPGA shows the phone's screen on HDMI through MiSTer's scaler, and on analog video at 15 kHz (NTSC or PAL).
 * Gamepads and USB keyboards.
+* Vibration, on gamepads that have it.
 * Ringtones, MIDI, key tones, MP3, AAC, and 3GP video clips.
 
 **Storage and network**
@@ -80,6 +81,8 @@ Put the files, with **one** language pack, in `/media/fat/games/6230/firmware/`.
 few seconds, starts the phone, and the phone unpacks its gallery. After that you can delete the package files, but keep
 `nor.bin` and `content.bin`, which were made from them. To change the language pack, delete `nor.bin` and put the package
 files back.
+
+`firmware` and `memcard` can also be on a USB drive, in `games/6230/`. If both drives have firmware, the USB drive is used.
 
 ## Installing
 

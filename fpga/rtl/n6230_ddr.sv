@@ -27,6 +27,7 @@ module n6230_ddr
 	output reg [63:0] wr_data,
 	output reg        shown,                // the block RAM holds a whole picture that is to be seen
 	output reg  [1:0] slot,                 // the picture last published
+	output reg  [7:0] vibra,                // how strongly the phone vibrates
 
 	input             DDRAM_BUSY,
 	output reg  [7:0] DDRAM_BURSTCNT,
@@ -61,6 +62,7 @@ always @(posedge clk) begin
 		beat      <= 32'd0;
 		pictures  <= 24'd0;
 		shown     <= 1'b0;
+		vibra     <= 8'd0;
 		DDRAM_RD  <= 1'b0;
 		DDRAM_WE  <= 1'b0;
 	end else begin
@@ -105,6 +107,7 @@ always @(posedge clk) begin
 			PUB:
 				if (DDRAM_DOUT_READY) begin
 					state <= IDLE;
+					vibra <= DDRAM_DOUT[15:8];
 					if (DDRAM_DOUT[31]) begin
 						slot    <= DDRAM_DOUT[1:0];
 						got     <= 13'd0;

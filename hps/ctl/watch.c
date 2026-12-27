@@ -71,6 +71,7 @@ static int watch_stop(void)             // stops and saves: the new state
 
     card_halted();
     int e = phone_stop();
+    mwr(PL_CORE_PUB, 0);                // a phone that hung may have left the gamepad shaking
     if (ran)
         clock_read();                   // only now: later its count stands still
     // A parked monitor has written everything out: its phone is saved even if Linux did not get core 1 back

@@ -59,6 +59,7 @@ localparam CONF_STR = {
 wire [127:0] status;
 wire  [31:0] joystick_0;
 wire  [10:0] ps2_key;
+wire   [7:0] vibra;
 wire  [21:0] gamma_bus;
 
 hps_io #(.CONF_STR(CONF_STR)) hps_io
@@ -71,6 +72,7 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 	.status(status),
 	.status_menumask({15'd0, status[5]}),
 	.joystick_0(joystick_0),
+	.joystick_0_rumble({2{vibra}}),         // the phone has one motor, a gamepad two
 	.ps2_key(ps2_key)
 );
 
@@ -146,6 +148,7 @@ n6230_ddr ddr
 	.wr_data(wr_data),
 	.shown(shown),
 	.slot(slot),
+	.vibra(vibra),
 	.DDRAM_BUSY(s_busy),
 	.DDRAM_BURSTCNT(s_burstcnt),
 	.DDRAM_ADDR(s_addr),

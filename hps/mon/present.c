@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The phone's screen to the core: a finished picture is copied to the next of four slots in DDR, then published in one
-// word (PL_CORE_PUB). The scaler may show a slot for 50 ms after that; with a picture every 1/60 s at the most, a slot
-// is written again only after 66.
+// word (PL_CORE_PUB), which also carries the phone's vibration. The scaler may show a slot for 50 ms after that; with a
+// picture every 1/60 s at the most, a slot is written again only after 66.
 #include "mon.h"
 
 #define PUB     ((volatile uint32_t *)MON_VA_OF(PL_CORE_PUB))
@@ -11,13 +11,22 @@
 #define DIM     13u                     // of 32: without its light the screen is dark, but can still be read
 
 static uint32_t g_shown, g_slot;        // g_lcd_changes as last published
+static uint32_t g_picture, g_vibra;     // what PUB holds
 static uint32_t g_frames;               // of sound, since the start
 static uint64_t g_since;                // when the first change since then was seen
 static uint64_t g_next;                 // no picture before this
 
+static void publish(uint32_t picture, uint32_t vibra)
+{
+    g_picture = picture;
+    g_vibra = vibra;
+    dsb();
+    *PUB = picture | vibra << PL_PUB_VIBRA;
+}
+
 void present_reset(void)
 {
-    *PUB = 0;
+    publish(0, 0);
     *(volatile uint32_t *)MON_VA_OF(PL_AUD_WR) = 0;
     dsb();
     g_frames = 0;
@@ -48,6 +57,8 @@ void present_tick(void)
     volatile uint32_t *d;
     uint32_t level;
 
+    if (uem_vibra() != g_vibra)
+        publish(g_picture, uem_vibra());
     if (g_lcd_changes == g_shown) {
         g_since = 0;
         return;
@@ -59,7 +70,7 @@ void present_tick(void)
     g_shown = g_lcd_changes;
     g_since = 0;
     if (!lcd_lit()) {
-        *PUB = 0;
+        publish(0, g_vibra);
         return;
     }
     g_next = g_now + APART;
@@ -72,6 +83,5 @@ void present_tick(void)
         for (uint32_t x = 0; x < PL_FB_W; x += 2, s++)
             *d++ = dimmed(lcd_line(y) ? *s : 0xFFFFFFFFu, level);
     }
-    dsb();
-    *PUB = PL_PUB_VALID | g_slot;
+    publish(PL_PUB_VALID | g_slot, g_vibra);
 }

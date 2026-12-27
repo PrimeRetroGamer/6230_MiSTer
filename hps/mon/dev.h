@@ -45,6 +45,7 @@ int      lcd_line(uint32_t y);          // 0: line y is blank
 int      lcd_lit(void);
 void     lcd_touch(void);
 uint32_t uem_light(void);               // 0 off to 0xFF
+uint32_t uem_vibra(void);               // the same
 
 extern uint32_t g_nor_gen, g_nand_gen, g_sim_gen;       // count changes to the flashes and the SIM
 

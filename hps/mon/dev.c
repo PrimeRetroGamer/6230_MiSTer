@@ -283,7 +283,9 @@ static void ctsi_write(uint32_t off, unsigned size, uint32_t v)
 }
 
 // ---------------------------------------------------------------- timers
-// Timer0-4 (24 bits, 20.58 MHz) and RTC0-1 (32 bits, 32,768 Hz): MODE, PRESCALER, COUNT, DELTA; they count down.
+// Timer0-4 (20.58 MHz) and RTC0-1 (32,768 Hz): MODE, PRESCALER, COUNT, DELTA. They count down and on below zero: the
+// phone takes a negative count for "overdue". Timer4 interrupts (ICV bank 0 bit 7) for as long as it runs at or below
+// zero.
 
 enum { TM_MODE = 0x04, TM_PRESCALER = 0x0C, TM_COUNT = 0x10, TM_DELTA = 0x14 };
 
@@ -292,8 +294,6 @@ struct counter {
     uint64_t epoch, next;
 };
 static struct counter g_tm[7];          // 0-4 the timers, 5-6 the RTCs
-
-static uint32_t tm_mask(const struct counter *t) { return t < g_tm + 5 ? 0xFFFFFFu : 0xFFFFFFFFu; }
 
 static uint64_t tm_ticks(const struct counter *t)
 {
@@ -305,26 +305,27 @@ static uint64_t tm_ticks(const struct counter *t)
 
 static uint32_t tm_count(const struct counter *t)
 {
-    return (t->mode & 1u ? t->at - (uint32_t)tm_ticks(t) : t->at) & tm_mask(t);
+    return t->mode & 1u ? t->at - (uint32_t)tm_ticks(t) : t->at;
 }
 
 static void tm_arm(struct counter *t)
 {
-    uint64_t c;
+    int32_t left = (int32_t)tm_count(t);
 
-    if (!(t->mode & 1u) || t != g_tm + 4) {     // only Timer4 interrupts: ICV bank 0 bit 7
-        t->next = NEVER;
+    if (t != g_tm + 4)
         return;
-    }
-    c = tm_count(t);
-    if (!c)
-        c = (uint64_t)tm_mask(t) + 1u;
-    t->next = t->epoch + ((tm_ticks(t) + c) * (t->pre + 1u) * 24u + 18u) / 19u;
+    icv_line(&g_icv, 0, 7, 0);
+    if (!(t->mode & 1u))
+        t->next = NEVER;
+    else if (left <= 0)
+        t->next = g_now;
+    else
+        t->next = t->epoch + ((tm_ticks(t) + (uint32_t)left) * (t->pre + 1u) * 24u + 18u) / 19u;
 }
 
 static void tm_rebase(struct counter *t, uint32_t c)
 {
-    t->at = c & tm_mask(t);
+    t->at = c;
     t->epoch = g_now;
     tm_arm(t);
 }
@@ -349,12 +350,18 @@ static void tm_write(struct counter *t, uint32_t off, uint32_t v)
     switch (off) {
     case TM_MODE: t->mode = v; tm_rebase(t, c); return;
     case TM_PRESCALER: t->pre = v & 0xFFFu; tm_rebase(t, c); return;
-    case TM_COUNT: tm_rebase(t, v); break;
-    case TM_DELTA: t->at = (t->at + v) & tm_mask(t); tm_arm(t); break;
+    case TM_COUNT: tm_rebase(t, v); return;
+    case TM_DELTA: t->at += v; tm_arm(t); return;
     default: return;
     }
-    if (t == g_tm + 4)
-        icv_line(&g_icv, 0, 7, 0);
+}
+
+static void tm_run(void)
+{
+    if (g_now >= g_tm[4].next) {
+        icv_line(&g_icv, 0, 7, 1);
+        g_tm[4].next = NEVER;
+    }
 }
 
 // ---------------------------------------------------------------- UIF: the keypad's two ports and the CBUS master
@@ -762,10 +769,7 @@ void dev_run(void)
     mmc_run();
     dsp_run();
     tear_run();
-    if (g_now >= g_tm[4].next) {
-        icv_line(&g_icv, 0, 7, 1);
-        tm_arm(&g_tm[4]);
-    }
+    tm_run();
     g_next = least(least(least(g_ct.next, g_ct.call), uem_next()),
                    least(least(sim_next(), dsp_next()), least(mmc_next(), least(g_tear, g_tm[4].next))));
 }

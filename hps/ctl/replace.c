@@ -48,7 +48,7 @@ int set_aside(const char *path)
     return -1;
 }
 
-int replace_file(const char *tmp, const char *path)     // tmp is whole and synced. 0: done, else the old one stays
+int replace_file(const char *tmp, const char *path)     // tmp is whole and synced. 0: done, else try again
 {
     const char *old = aside(path);
 
@@ -62,10 +62,10 @@ int replace_file(const char *tmp, const char *path)     // tmp is whole and sync
         errno = e;
         return -1;
     }
-    if (!on_card(path)) {
-        unlink(old);
-        on_card(path);
-    }
+    if (on_card(path))
+        return -1;
+    unlink(old);
+    on_card(path);
     return 0;
 }
 

@@ -233,7 +233,9 @@ static int g_settings_noted;
 void settings_load(int new_phone)
 {
     g_settings_noted = 0;
-    mwr(ST(settings), new_phone || access(F_SETTINGS, F_OK) ? N6230SET_SEND : N6230SET_NONE);
+    if (new_phone)
+        unlink(F_SETTINGS);
+    mwr(ST(settings), access(F_SETTINGS, F_OK) ? N6230SET_SEND : N6230SET_NONE);
 }
 
 static int all_saved(void)

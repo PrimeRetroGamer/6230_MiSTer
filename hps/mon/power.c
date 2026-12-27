@@ -9,6 +9,10 @@ enum { UEM_ID, UEM_DAYS, UEM_MINUTE, UEM_HOUR, UEM_ALARM, UEM_EVENTS_HIGH, UEM_M
        UEM_MEASURE = 0x19, UEM_MEASURED = 0x1A, UEM_LINES = 0x1F };
 enum { EVENT_SECOND = 1, EVENT_MINUTE = 2, EVENT_DAY = 4, EVENT_ALARM = 8, EVENT_POWER_KEY = 0x200 };
 #define LIGHT       0x09u               // device 2: the display's light, 0 full to 0xFF off; the phone fades it itself
+// device 1, written (read, it is the seconds): the vibrating motor. Bits 7:4: the pulse's width in sixteenths, less one
+#define VIBRA       0x11u
+#define VIBRA_ON    0x08u
+#define VIBRA_FULL  0x04u               // no pulses: on all the time
 #define SET_CLOCK   0x80u
 #define MEASURE     0x800u
 
@@ -23,6 +27,13 @@ static struct {
 
 uint32_t uem_reg(unsigned n) { return g_uem.r1[n]; }
 uint32_t uem_light(void) { return 0xFFu - (g_uem.r2[LIGHT] & 0xFFu); }
+
+uint32_t uem_vibra(void)
+{
+    uint32_t v = g_uem.r1[VIBRA];
+
+    return !(v & VIBRA_ON) ? 0 : v & VIBRA_FULL ? 0xFFu : (v & 0xF0u) + 0xFu;
+}
 
 static uint32_t uem_shown(void) { return g_uem.raw & ~(g_uem.r1[UEM_MASK] | (uint32_t)g_uem.r1[UEM_MASK_HIGH] << 16); }
 

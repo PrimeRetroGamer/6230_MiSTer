@@ -89,10 +89,11 @@
 
 // The core's mailbox (fpga/rtl/n6230_ddr.sv).
 // PUB, written by the monitor, read by the core at each vertical blank: bits 1:0 the slot to show, bit 31 set when
-// there is one (else the screen is black).
+// there is one (else the screen is black), bits 15:8 how strongly the phone vibrates.
 // The core writes the rest every millisecond, as two 64-bit words:
 #define PL_CORE_PUB         (PL_CORE_BASE + 0x00u)
 #define PL_PUB_VALID        0x80000000u
+#define PL_PUB_VIBRA        8u
 #define PL_CORE_MAGIC       (PL_CORE_BASE + 0x40u)  // N6230_CORE_MAGIC
 #define PL_CORE_KEYS        (PL_CORE_BASE + 0x44u)  // the phone's keys held now (N6230K_*), and:
 #define PL_KEYS_SPEED       24u                     // bits 26:24 the OSD's "CPU speed"

@@ -140,6 +140,7 @@ static int pack_load(const char *path)
 
 static int firmware_load(void)          // makes nor.bin first where there is none
 {
+    enter_folder();
     if (access(F_NOR, F_OK)) {
         osd("info 20000", "Preparing firmware...");
         const char *why = firmware_make(FW_DIR);
@@ -209,6 +210,7 @@ int phone_start(void)
     // offline but not held in reset: an earlier monitor may still run there, and its image is about to be rewritten
     if (!strcmp(cpu1_state(), "offline"))
         say("an earlier monitor stopped first: %s", cpu1_error(cpu1_recover()));
+    mwr(PL_CORE_PUB, 0);                // at once: whatever stands there would shake the gamepad
     FILE *f = fopen(F_MON, "rb");
     if (!f) {
         say("%s: %s", F_MON, strerror(errno));
@@ -224,7 +226,6 @@ int phone_start(void)
     for (uint32_t i = 0; i < sizeof(struct n6230net) / 4u; i++)
         mwr(PL_NET_BASE + 4u * i, 0);
     ddr_write(PL_MON_BASE, img, (uint32_t)(n + 3) & ~3u);
-    mwr(PL_CORE_PUB, 0);
     mwr(ST(magic), 0);
     mwr(ST(keys), 0);
     mwr(ST(speed), 0);
